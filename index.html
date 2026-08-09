@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 CineSuggest - Movie Recommender</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Dropdown Visibility Fix */
+        select option {
+            background-color: #1f2937 !important; /* Dark background */
+            color: #ffffff !important;           /* White readable text */
+            padding: 12px;
+        }
+
+        /* Hover card glowing effect */
+        .movie-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .movie-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(229, 9, 20, 0.3), 0 8px 10px -6px rgba(229, 9, 20, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="border-b border-gray-800/80 bg-gray-900/60 backdrop-blur-md sticky top-0 z-50 py-6">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-red-500 to-amber-500">
+                🎬 CineSuggest
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base mt-2 font-medium">
+                Find your next favorite movie using Machine Learning
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-10">
+        
+        <!-- Search Form Section -->
+        <section class="max-w-2xl mx-auto bg-gray-900/90 border border-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-xl">
+            <form method="POST" action="/" class="space-y-5">
+                <div>
+                    <label for="selected_movie" class="block text-sm font-semibold text-gray-300 mb-2">
+                        Search or Select a Movie:
+                    </label>
+                    
+                    <!-- Select Box with Explicit CSS classes -->
+                    <select name="selected_movie" id="selected_movie" required
+                        class="w-full px-4 py-3.5 bg-gray-800 text-white font-medium border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition shadow-inner">
+                        <option value="" disabled {% if not selected_movie %}selected{% endif %}>-- Choose a movie from database --</option>
+                        {% for movie in movies %}
+                            <option value="{{ movie }}" {% if movie == selected_movie %}selected{% endif %}>
+                                {{ movie }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-base rounded-xl shadow-lg shadow-red-900/30 transition duration-300 transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Show Recommendations</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </button>
+            </form>
+        </section>
+
+        <!-- Recommendations Section -->
+        {% if recommendations %}
+        <section class="mt-14">
+            <div class="flex items-center justify-between mb-8 border-b border-gray-800 pb-4">
+                <h2 class="text-2xl font-bold text-white tracking-wide">
+                    Recommended for <span class="text-red-500">"{{ selected_movie }}"</span>
+                </h2>
+                <span class="text-xs font-semibold px-3 py-1 bg-red-950/80 text-red-400 border border-red-800/50 rounded-full">Top 5 Matches</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+                {% for item in recommendations %}
+                <div class="movie-card bg-gray-900 border border-gray-800/80 rounded-xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-gray-950">
+                        <img src="{{ item.poster }}" alt="{{ item.title }}" loading="lazy"
+                            class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 text-center flex-grow flex items-center justify-center">
+                        <h3 class="font-bold text-sm text-gray-200 line-clamp-2 leading-snug">
+                            {{ item.title }}
+                        </h3>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-900 bg-gray-950 py-6 text-center text-xs text-gray-500">
+        <p>Powered by Flask, TMDB API & Streamlit Data Pipeline</p>
+    </footer>
+
+</body>
+</html>
